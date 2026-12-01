@@ -53,10 +53,20 @@
                             </div>
 
                             <div class="fila-acciones">
-                                <BotonAgregarCotizacion ProductoId="@item.ProductoId"
-                                                        Nombre="@item.Nombre"
-                                                        Imagen="@item.Imagen"
-                                                        Categoria="@item.Categoria" />
+                                @if (EsMaterial(item))
+                                {
+                                    <BotonMaterialCotizacion MaterialId="@IdMaterialDe(item)"
+                                                             Nombre="@item.Nombre"
+                                                             Imagen="@item.Imagen"
+                                                             Tipo="@item.Categoria" />
+                                }
+                                else
+                                {
+                                    <BotonAgregarCotizacion ProductoId="@item.ProductoId"
+                                                            Nombre="@item.Nombre"
+                                                            Imagen="@item.Imagen"
+                                                            Categoria="@item.Categoria" />
+                                }
 
                                 <button type="button" class="quitar" title="Quitar de favoritos"
                                         aria-label="Quitar @item.Nombre de favoritos"
@@ -76,6 +86,19 @@
     private int quitadosPorCatalogo;
 
     private static bool EsMaterial(ItemFavorito item) => item.ProductoId.StartsWith("mat-");
+
+    // "mat-5" -> 5 (0 si el id no tiene el formato esperado)
+    private static int IdMaterialDe(ItemFavorito item)
+    {
+        int id;
+
+        if (int.TryParse(item.ProductoId.Substring(4), out id))
+        {
+            return id;
+        }
+
+        return 0;
+    }
 
     // Solo se muestran las secciones que tienen favoritos
     private IEnumerable<(string Titulo, string Icono, List<ItemFavorito> Lista)> Secciones()

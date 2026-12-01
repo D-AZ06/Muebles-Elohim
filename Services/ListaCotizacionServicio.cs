@@ -20,6 +20,12 @@ namespace Muebles_Elohim.Services
         // Los componentes se suscriben para redibujarse cuando la lista cambia
         public event Action? OnChange;
 
+        // Material que el cliente quiere asignar a un producto (el selector global lo muestra)
+        public MaterialCotizacion? MaterialPorAsignar { get; private set; }
+
+        // Cuántos materiales sueltos de una versión anterior se descartaron al cargar
+        private int _materialesSueltosDescartados = 0;
+
         public IReadOnlyList<ItemCotizacion> Items
         {
             get { return _items; }
@@ -87,10 +93,6 @@ namespace Muebles_Elohim.Services
 
             foreach (ItemCotizacion item in _items.ToList())
             {
-                if (item.ProductoId.StartsWith("mat-"))
-                {
-                    continue;
-                }
                 if (!porId.TryGetValue(item.ProductoId, out CatalogoFoto? actual))
                 {
                     _items.Remove(item);
@@ -156,6 +158,20 @@ namespace Muebles_Elohim.Services
                     {
                         foreach (ItemCotizacion guardado in guardados)
                         {
+                            // Versión anterior: los materiales iban sueltos ("mat-5").
+                            // Ahora un material solo existe dentro de un producto, así que se descartan
+                            if (guardado.ProductoId.StartsWith("mat-"))
+                            {
+                                _materialesSueltosDescartados = _materialesSueltosDescartados + 1;
+                                continue;
+                            }
+
+                            // Datos viejos sin la lista de materiales
+                            if (guardado.Materiales == null)
+                            {
+                                guardado.Materiales = new List<MaterialCotizacion>();
+                            }
+
                             // No se duplica lo que ya se agregó mientras cargaba
                             if (!Contiene(guardado.ProductoId))
                             {
@@ -187,6 +203,12 @@ namespace Muebles_Elohim.Services
         // Devuelve false si la lista ya está llena y no se pudo agregar
         public async Task<bool> AgregarAsync(string productoId, string nombre, string imagen, string categoria = "")
         {
+            // Un material no se cotiza solo: solo se puede agregar a un producto
+            if (productoId.StartsWith("mat-"))
+            {
+                return false;
+            }
+
             ItemCotizacion? existente;
             existente = null;
 
@@ -274,6 +296,130 @@ namespace Muebles_Elohim.Services
         {
             _items.Clear();
             await GuardarAsync();
+        }
+
+        // Devuelve y reinicia el aviso de materiales sueltos descartados (se muestra una sola vez)
+        public int TomarMaterialesDescartados()
+        {
+            int cantidad;
+            cantidad = _materialesSueltosDescartados;
+            _materialesSueltosDescartados = 0;
+            return cantidad;
+        }
+
+        // Vuelve a poner un producto completo (con sus materiales). Lo usa "Deshacer"
+        public async Task RestaurarAsync(ItemCotizacion item)
+        {
+            if (Contiene(item.ProductoId))
+            {
+                return;
+            }
+
+            if (_items.Count >= MaxProductos)
+            {
+                return;
+            }
+
+            _items.Add(item);
+            await GuardarAsync();
+        }
+
+        // true si el material ya está asignado a ese producto
+        public bool MaterialEstaEn(string productoId, int materialId)
+        {
+            foreach (ItemCotizacion item in _items)
+            {
+                if (item.ProductoId == productoId)
+                {
+                    foreach (MaterialCotizacion mat in item.Materiales)
+                    {
+                        if (mat.MaterialId == materialId)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // true si el material está asignado a al menos un producto
+        public bool MaterialEnAlgunProducto(int materialId)
+        {
+            foreach (ItemCotizacion item in _items)
+            {
+                foreach (MaterialCotizacion mat in item.Materiales)
+                {
+                    if (mat.MaterialId == materialId)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Asigna el material a un producto que YA está en la lista. false si el producto no existe
+        public async Task<bool> AgregarMaterialAsync(string productoId, MaterialCotizacion material)
+        {
+            foreach (ItemCotizacion item in _items)
+            {
+                if (item.ProductoId == productoId)
+                {
+                    if (!MaterialEstaEn(productoId, material.MaterialId))
+                    {
+                        item.Materiales.Add(material);
+                        await GuardarAsync();
+                    }
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public async Task QuitarMaterialAsync(string productoId, int materialId)
+        {
+            foreach (ItemCotizacion item in _items)
+            {
+                if (item.ProductoId == productoId)
+                {
+                    MaterialCotizacion? aQuitar;
+                    aQuitar = null;
+
+                    foreach (MaterialCotizacion mat in item.Materiales)
+                    {
+                        if (mat.MaterialId == materialId)
+                        {
+                            aQuitar = mat;
+                        }
+                    }
+
+                    if (aQuitar != null)
+                    {
+                        item.Materiales.Remove(aQuitar);
+                        await GuardarAsync();
+                    }
+
+                    return;
+                }
+            }
+        }
+
+        // Abre el selector "¿para qué producto es este material?"
+        public void PedirProductoParaMaterial(MaterialCotizacion material)
+        {
+            MaterialPorAsignar = material;
+            OnChange?.Invoke();
+        }
+
+        public void CerrarSelectorMaterial()
+        {
+            MaterialPorAsignar = null;
+            OnChange?.Invoke();
         }
 
         private async Task GuardarAsync()

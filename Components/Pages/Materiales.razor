@@ -94,7 +94,7 @@
                                                 <i class="bi bi-eye"></i>
                                             </button>
                                             <BotonFavorito ProductoId="@IdDe(m)" Categoria="@TituloTipo(m.Tipo)" Nombre="@m.Nombre" Imagen="@m.Foto" />
-                                            <BotonAgregarCotizacion Icono="true" ProductoId="@IdDe(m)" Nombre="@m.Nombre" Imagen="@m.Foto" Categoria="@TituloTipo(m.Tipo)" />
+                                            <BotonMaterialCotizacion MaterialId="@m.Id" Nombre="@m.Nombre" Imagen="@m.Foto" Tipo="@m.Tipo" />
                                         </div>
                                     </article>
                                 </div>
@@ -151,7 +151,7 @@
 
                 <div class="det-acciones">
                     <div class="compartir-wrapper" @onpointerenter="AbrirMenuCompartir" @onpointerleave="CerrarMenuCompartir">
-                        <BotonAgregarCotizacion Icono="true" ProductoId="@IdDe(seleccionado)" Nombre="@seleccionado.Nombre" Imagen="@seleccionado.Foto" Categoria="@TituloTipo(seleccionado.Tipo)" />
+                        <BotonMaterialCotizacion MaterialId="@seleccionado.Id" Nombre="@seleccionado.Nombre" Imagen="@seleccionado.Foto" Tipo="@seleccionado.Tipo" />
                         <button type="button" class="ic-ojo" aria-label="Compartir material" title="Compartir"
                                 aria-expanded="@menuCompartirAbierto"
                                 @onclick="() => menuCompartirAbierto = !menuCompartirAbierto">

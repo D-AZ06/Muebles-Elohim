@@ -8,5 +8,8 @@
         public string Imagen { get; set; } = string.Empty;
         public int Cantidad { get; set; } = 1;
         public string Categoria { get; set; } = string.Empty;
+
+        // Materiales elegidos para ESTE producto (puede estar vacía)
+        public List<MaterialCotizacion> Materiales { get; set; } = new List<MaterialCotizacion>();
     }
 }

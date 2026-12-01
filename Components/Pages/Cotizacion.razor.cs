@@ -25,6 +25,9 @@ namespace Muebles_Elohim.Components.Pages
 
         private int quitadosPorCatalogo;
 
+        // Materiales sueltos de una versión anterior que se descartaron al cargar la lista
+        private int materialesDescartados;
+
         [Inject]
         private ILogger<Cotizacion> Logger { get; set; } = default!;
 
@@ -38,6 +41,13 @@ namespace Muebles_Elohim.Components.Pages
             if (firstRender)
             {
                 await Lista.InicializarAsync();
+
+                materialesDescartados = Lista.TomarMaterialesDescartados();
+
+                if (materialesDescartados > 0)
+                {
+                    StateHasChanged();
+                }
 
                 try
                 {
@@ -74,22 +84,29 @@ namespace Muebles_Elohim.Components.Pages
 
         private async Task Quitar(ItemCotizacion item)
         {
+            // Se guarda una copia completa (con categoría y materiales) para poder deshacer
             ultimoQuitado = new ItemCotizacion
             {
                 ProductoId = item.ProductoId,
                 Nombre = item.Nombre,
                 Imagen = item.Imagen,
-                Cantidad = item.Cantidad
+                Cantidad = item.Cantidad,
+                Categoria = item.Categoria,
+                Materiales = new List<MaterialCotizacion>(item.Materiales)
             };
             await Lista.QuitarAsync(item.ProductoId);
+        }
+
+        private async Task QuitarMaterial(ItemCotizacion item, MaterialCotizacion material)
+        {
+            await Lista.QuitarMaterialAsync(item.ProductoId, material.MaterialId);
         }
 
         private async Task Deshacer()
         {
             if (ultimoQuitado is null) return;
 
-            await Lista.AgregarAsync(ultimoQuitado.ProductoId, ultimoQuitado.Nombre, ultimoQuitado.Imagen, ultimoQuitado.Categoria);
-            await Lista.CambiarCantidadAsync(ultimoQuitado.ProductoId, ultimoQuitado.Cantidad);
+            await Lista.RestaurarAsync(ultimoQuitado);
             ultimoQuitado = null;
         }
 
@@ -102,19 +119,39 @@ namespace Muebles_Elohim.Components.Pages
             }
         }
 
-        // El botón de WhatsApp solo se activa con nombre y teléfono razonables
+        // El botón de WhatsApp solo se activa con nombre, celular válido y autorización de datos
         private bool DatosValidos()
         {
-            if (_solicitud.Nombre.Trim().Length < 2) return false;
-            if (!_solicitud.AceptaDatos) return false;
-
-            int digitos = 0;
-            foreach (char c in _solicitud.Telefono)
+            if (_solicitud.Nombre.Trim().Length < 2)
             {
-                if (char.IsDigit(c)) digitos++;
+                return false;
             }
 
-            return digitos >= 7;
+            if (!_solicitud.AceptaDatos)
+            {
+                return false;
+            }
+
+            return _solicitud.TelefonoValido;
+        }
+
+        // Muestra el mensaje tal como llegará por WhatsApp (sin la lista de enlaces)
+        private string VistaPrevia()
+        {
+            return Cotizaciones.ConstruirTexto(_solicitud, Lista.Items, false);
+        }
+
+        // "textura" -> "Textura", "material" -> "Material"
+        private static string EtiquetaTipo(MaterialCotizacion material)
+        {
+            string tipo = material.TipoSingular;
+
+            if (tipo.Length == 0)
+            {
+                return "Material";
+            }
+
+            return char.ToUpperInvariant(tipo[0]) + tipo.Substring(1);
         }
 
         private string ObtenerUrlWhatsApp()
@@ -127,14 +164,19 @@ namespace Muebles_Elohim.Components.Pages
             Lista.OnChange -= Refrescar;
         }
 
-        private static string EnlaceDe(ItemCotizacion item) =>
-    item.ProductoId.StartsWith("mat-")
-        ? "/materiales?id=" + item.ProductoId.Substring(4)
-        : "/productos?id=" + item.ProductoId;
+        private static string EnlaceDe(ItemCotizacion item)
+        {
+            return "/productos?id=" + item.ProductoId;
+        }
 
-        private static string TipoDe(ItemCotizacion item) =>
-            !string.IsNullOrWhiteSpace(item.Categoria)
-                ? item.Categoria
-                : (item.ProductoId.StartsWith("mat-") ? "Material" : "Producto");
+        private static string TipoDe(ItemCotizacion item)
+        {
+            if (!string.IsNullOrWhiteSpace(item.Categoria))
+            {
+                return item.Categoria;
+            }
+
+            return "Producto";
+        }
     }
 }

@@ -210,3 +210,65 @@ label {
         justify-content: space-between;
     }
 }
+
+/* ===== MATERIALES DE CADA PRODUCTO ===== */
+.chips-material {
+    list-style: none;
+    margin: .35rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.chip-material {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .3rem .15rem .6rem;
+    border-radius: 999px;
+    background: #f6efe2;
+    font-size: .85rem;
+}
+
+    .chip-material .chip-tipo {
+        font-weight: 600;
+        color: #8a6d3b;
+    }
+
+    .chip-material button {
+        border: none;
+        background: transparent;
+        padding: 0 .35rem;
+        font-size: 1.1rem;
+        line-height: 1;
+        color: #8a6d3b;
+        cursor: pointer;
+    }
+
+.agregar-material {
+    margin-top: .35rem;
+    font-size: .85rem;
+    color: #0d6efd;
+    text-decoration: none;
+}
+
+    .agregar-material:hover {
+        text-decoration: underline;
+    }
+
+.error-campo {
+    display: block;
+    margin: -.5rem 0 1rem;
+    color: #dc3545;
+    font-size: .85rem;
+}
+
+.vista-previa {
+    margin: 0 0 1rem;
+    padding: .85rem 1rem;
+    border-left: 4px solid #25d366;
+    border-radius: 6px;
+    background: #f4fbf6;
+    font-size: .9rem;
+}
