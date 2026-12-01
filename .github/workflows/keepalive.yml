@@ -11,5 +11,5 @@ jobs:
     steps:
       - name: Consultar Supabase
         run: |
-          curl -fsS "${{ secrets.https://dhqcnrgknozpixhplobn.supabase.co }}/rest/v1/catalogo_fotos?select=id&limit=1" \
+            curl -fsS "${{ secrets.https://dhqcnrgknozpixhplobn.supabase.co }}/rest/v1/catalogo_fotos?select=id&limit=1" \
             -H "apikey: ${{ secrets.sb_publishable_TA_wtoUILVgRNsQ8iAZ9xw_TcXNwhtk }}"

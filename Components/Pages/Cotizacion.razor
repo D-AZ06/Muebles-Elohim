@@ -21,6 +21,14 @@
 </p>
 }
 
+@if (materialesDescartados > 0)
+{
+    <p class="ayuda">
+        Quitamos de tu lista los materiales que estaban sueltos: ahora un material se elige
+        para un producto. Agrégalo de nuevo desde Materiales.
+    </p>
+}
+
 <section class="cotizacion">
 
     @if (Lista.Items.Count == 0)
@@ -33,21 +41,48 @@
     {
         <h1>Mi lista de cotización</h1>
 
-        <ul class="items">
+        <ul class="lista">
             @foreach (ItemCotizacion item in Lista.Items)
             {
-                <li class="item reveal">
-                    @if (!string.IsNullOrEmpty(item.Imagen))
-                    {
-                        <img src="@item.Imagen" alt="@item.Nombre" />
-                    }
-                    <span class="nombre">@item.Nombre</span>
-                    <div class="cantidad">
-                        <button type="button" aria-label="Menos" @onclick="() => CambiarCantidad(item, item.Cantidad - 1)">−</button>
-                        <span>@item.Cantidad</span>
-                        <button type="button" aria-label="Más" @onclick="() => CambiarCantidad(item, item.Cantidad + 1)">+</button>
+                <li class="fila reveal" @key="item.ProductoId">
+                    <a class="fila-foto" href="@EnlaceDe(item)" tabindex="-1" aria-hidden="true">
+                        @if (!string.IsNullOrEmpty(item.Imagen))
+                        {
+                            <img src="@item.Imagen" alt="" loading="lazy" />
+                        }
+                    </a>
+
+                    <div class="fila-texto">
+                        <span class="fila-tipo">@TipoDe(item)</span>
+                        <a class="fila-nombre" href="@EnlaceDe(item)">@item.Nombre</a>
+
+                        @if (item.Materiales.Count > 0)
+                        {
+                            <ul class="chips-material">
+                                @foreach (MaterialCotizacion mat in item.Materiales)
+                                {
+                                    <li class="chip-material" @key="mat.MaterialId">
+                                        <span class="chip-tipo">@EtiquetaTipo(mat):</span> @mat.Nombre
+                                        <button type="button" aria-label="Quitar @mat.Nombre" @onclick="() => QuitarMaterial(item, mat)">×</button>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <a class="agregar-material" href="/materiales">+ Elegir textura o material</a>
                     </div>
-                    <button type="button" class="quitar" @onclick="() => Quitar(item)">Quitar</button>
+
+                    <div class="fila-acciones">
+                        <div class="cantidad">
+                            <button type="button" aria-label="Menos" @onclick="() => CambiarCantidad(item, item.Cantidad - 1)">−</button>
+                            <span>@item.Cantidad</span>
+                            <button type="button" aria-label="Más" @onclick="() => CambiarCantidad(item, item.Cantidad + 1)">+</button>
+                        </div>
+
+                        <button type="button" class="quitar" aria-label="Quitar @item.Nombre" @onclick="() => Quitar(item)">
+                            <i class="bi bi-trash3"></i> Quitar
+                        </button>
+                    </div>
                 </li>
             }
         </ul>
@@ -64,9 +99,16 @@
 
         <label>
             Teléfono
-            <input type="tel" class="campo" maxlength="20" autocomplete="tel"
+            <input type="tel" class="campo" inputmode="numeric" maxlength="16" autocomplete="tel"
+                   placeholder="3001234567"
+                   data-solo-numeros data-max="12"
                    @bind="_solicitud.Telefono" @bind:event="oninput" />
         </label>
+
+        @if (_solicitud.Telefono.Length > 0 && !_solicitud.TelefonoValido)
+        {
+            <small class="error-campo">Escribe un celular válido de 10 dígitos que empiece por 3 (ej. 3001234567).</small>
+        }
 
         <label>
             <input type="checkbox" @bind="_solicitud.AceptaDatos" />
@@ -84,7 +126,9 @@
         {
             string url = ObtenerUrlWhatsApp();
 
-            @if (url.Length > 2000)
+            <p class="vista-previa"><strong>Así llegará tu mensaje:</strong><br />@VistaPrevia()</p>
+
+            @if (url.Length > 4000)
             {
                 <div class="aviso error">
                     <p>Tu lista es muy larga para enviarla en un solo mensaje. Quita algunos productos o envíala en dos cotizaciones.</p>
@@ -100,7 +144,7 @@
         else
         {
             <button type="button" class="btn-whatsapp" disabled>Enviar cotización por WhatsApp</button>
-            <p class="ayuda">Completa nombre, teléfono y ciudad, y autoriza el tratamiento de datos.</p>
+            <p class="ayuda">Completa tu nombre, un celular válido de 10 dígitos y autoriza el tratamiento de datos.</p>
         }
 
         <p class="nota">
