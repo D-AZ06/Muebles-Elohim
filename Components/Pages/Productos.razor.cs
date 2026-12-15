@@ -35,6 +35,12 @@ namespace Muebles_Elohim.Components.Pages
         [SupplyParameterFromQuery(Name = "id")]
         public int? IdProducto { get; set; }
 
+        [Parameter]
+        public string? Categoria { get; set; }
+
+        private string RutaBase =>
+            categoriaSeleccionada == "todos" ? "productos" : "productos/" + categoriaSeleccionada;
+
         private bool enlaceCopiado;
 
         private ElementReference modalRef;
@@ -157,7 +163,7 @@ namespace Muebles_Elohim.Components.Pages
             if (i < 0) return;
 
             int nuevo = (i + paso + lista.Count) % lista.Count;
-            Navegacion.NavigateTo("productos?id=" + lista[nuevo].Id);
+            Navegacion.NavigateTo(RutaBase + "?id=" + lista[nuevo].Id);
         }
 
         private void TeclaModal(KeyboardEventArgs e)
@@ -206,17 +212,7 @@ namespace Muebles_Elohim.Components.Pages
         }
         private async Task SeleccionarCategoria(string categoria)
         {
-            animar = true;
-            categoriaSeleccionada = categoria;
-            paginaActual = 1;
-            panelAbierto = false;
-            panelEstabaAbierto = false;
-
-            if (IdProducto is not null)
-            {
-                Navegacion.NavigateTo("productos");
-            }
-
+            Navegacion.NavigateTo(categoria == "todos" ? "productos" : "productos/" + categoria);
             await JS.InvokeVoidAsync("colapsarHeader");
         }
 
@@ -230,7 +226,7 @@ namespace Muebles_Elohim.Components.Pages
             enlaceCopiado = false;
             menuCompartirAbierto = false;
 
-            Navegacion.NavigateTo("productos?id=" + producto.Id);
+            Navegacion.NavigateTo(RutaBase + "?id=" + producto.Id);
         }
 
         private void CerrarDetalle()
@@ -240,7 +236,7 @@ namespace Muebles_Elohim.Components.Pages
 
             if (IdProducto is not null)
             {
-                Navegacion.NavigateTo("productos");
+                Navegacion.NavigateTo(RutaBase);
             }
         }
 
@@ -286,6 +282,17 @@ namespace Muebles_Elohim.Components.Pages
         // La URL manda: si trae ?id=, se abre ese producto; si no, se cierra el detalle
         protected override void OnParametersSet()
         {
+            string clave = (Categoria ?? "todos").Trim().ToLowerInvariant().Replace("ñ", "n");
+            if (!categorias.Any(c => c.Clave == clave)) clave = "todos";
+
+            if (clave != categoriaSeleccionada)
+            {
+                categoriaSeleccionada = clave;
+                paginaActual = 1;
+                panelEstabaAbierto = false;
+                animar = true;
+            }
+
             SincronizarDetalleConUrl();
         }
 
