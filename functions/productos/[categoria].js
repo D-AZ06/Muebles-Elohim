@@ -14,7 +14,7 @@ export async function onRequestGet({ request, params, next }) {
     const url = new URL(request.url);
     const titulo = `${nombre} - Muebles Elohim`;
     const desc = `Mira nuestra galería de ${nombre.toLowerCase()} en Cartagena. Cotiza por WhatsApp.`;
-    const imagen = `${url.origin}/img/preview-${clave}.jpg?v=2`;
+    const imagen = `${url.origin}/img/preview-${clave}.jpg?v=3`;
 
     const res = await next();
     return new HTMLRewriter()

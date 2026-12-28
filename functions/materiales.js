@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env, next }) {
         // Tarjeta con logo generada en el despliegue; si aún no existe, se usa la foto
         const tarjeta = await env.ASSETS.fetch(new URL(`/img/m/${id}.jpg`, url));
         const hayTarjeta = tarjeta.ok && (tarjeta.headers.get("content-type") ?? "").startsWith("image/");
-        const imagen = hayTarjeta ? `${url.origin}/img/m/${id}.jpg?v=2` : p.foto;
+        const imagen = hayTarjeta ? `${url.origin}/img/m/${id}.jpg?v=3` : p.foto;
         const titulo = `${p.nombre} - Materiales - Muebles Elohim`;
         const desc = (p.descripcion || "").replace(/\s+/g, " ").trim().slice(0, 200);
         const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
