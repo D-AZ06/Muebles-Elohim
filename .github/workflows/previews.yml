@@ -1,15 +1,26 @@
 name: Actualizar previsualizaciones
 on:
+  push:
+    branches: [main]
+    paths: ["tools/**", ".github/workflows/previews.yml"]
   schedule:
     - cron: "0 8 * * *"   # todos los días, 3:00 a. m. en Colombia
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
-  desplegar:
+  generar:
     runs-on: ubuntu-latest
     steps:
-      - name: Pedir a Cloudflare un nuevo despliegue
-        env:
-          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix tools
+      - run: node tools/generar-previews.mjs
+      - name: Guardar las imágenes
         run: |
-          if [ -z "$HOOK" ]; then echo "Falta el secreto CF_DEPLOY_HOOK"; exit 0; fi
-          curl -fsS -X POST "$HOOK"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wwwroot/img
+          git diff --cached --quiet || { git commit -m "Actualiza previsualizaciones"; git push; }

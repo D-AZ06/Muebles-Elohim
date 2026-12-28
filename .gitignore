@@ -31,6 +31,3 @@ Thumbs.db
 output/
 dotnet/
 dotnet-install.sh
-# Tarjetas generadas en el despliegue
-wwwroot/img/p/
-wwwroot/img/m/
