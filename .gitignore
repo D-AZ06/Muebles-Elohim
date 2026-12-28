@@ -11,6 +11,7 @@
 *.suo
 *.userosscache
 *.sln.docstates
+tools/node_modules/
 
 # Archivos temporales de pruebas y diagnóstico
 _ReSharper.*/

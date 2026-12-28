@@ -23,4 +23,8 @@
 		<PackageReference Include="Supabase.Postgrest" Version="8.7.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="tools\node_modules\" />
+	</ItemGroup>
+
 </Project>
